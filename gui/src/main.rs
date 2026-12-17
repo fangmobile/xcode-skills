@@ -28,7 +28,7 @@ fn main() -> ExitCode {
             cx.bind_keys(ui::key_bindings());
 
             let bounds = Bounds::centered(None, size(px(880.0), px(600.0)), cx);
-            open_window(
+            let opening = open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     titlebar: Some(TitlebarOptions {
@@ -40,8 +40,16 @@ fn main() -> ExitCode {
                 },
                 cx,
                 move |window, cx| cx.new(|cx| SkillManager::new(overrides, window, cx)),
-            )
-            .expect("failed to open window");
+            );
+            // The window opens on a later turn and dropping the task cancels it,
+            // so keep it alive and still fail fast if the window cannot open.
+            cx.spawn(async move |_| {
+                if let Err(error) = opening.await {
+                    eprintln!("failed to open window: {error:#}");
+                    std::process::exit(1);
+                }
+            })
+            .detach();
             cx.activate(true);
         });
 
