@@ -5,7 +5,7 @@ Native macOS app built with [Longbridge GPUI Kit](https://gpui-kit.com) for the 
 ## Requirements
 
 - macOS 15 or later with Xcode (Metal rendering + SDK; Xcode 26 needs the Metal toolchain component: `xcodebuild -downloadComponent MetalToolchain`)
-- Rust stable (`rustup`). `cargo` lives in `~/.cargo/bin`; `~/.zprofile` sources `~/.cargo/env`, so open a new terminal after installing.
+- Rust 1.100 or newer (`rustup update stable`); GPUI 0.3.0 does not compile on older releases. `cargo` lives in `~/.cargo/bin`; `~/.zprofile` sources `~/.cargo/env`, so open a new terminal after installing.
 - No Node/npm needed to build the app; the CLI stays TypeScript
 
 ## Build and run
@@ -42,11 +42,11 @@ Every action is also available with the mouse.
 
 | | |
 |---|---|
-| UI | GPUI Kit `=0.9.1` |
-| GPUI | `gpui-pre` `0.3.12` (Zed GPUI snapshot at `d2a4fb6`), provided by Kit |
+| UI | GPUI Kit `=1.0.0` |
+| GPUI | official `gpui` `0.3.0`, provided by Kit |
 | Docs | https://gpui-kit.com/docs/ |
 
-Application code imports GPUI only through `gpui_kit` (`use gpui_kit::*;`) and uses Kit components (`Button`, `TabBar`, `Tag`, `StatusBar`) styled with `cx.theme()` tokens. There is no direct `gpui`/`gpui-pre` dependency and no GPUI Fast backend. `Cargo.lock` is committed; use `--locked`.
+Application code imports GPUI only through `gpui_kit` (`use gpui_kit::*;`) and uses Kit components (`Button`, `TabBar`, `Tag`, `StatusBar`) styled with `cx.theme()` tokens. There is no direct `gpui` dependency and no GPUI Fast backend. `Cargo.lock` is committed; use `--locked`.
 
 ## Architecture
 
@@ -56,7 +56,7 @@ src/model.rs   integration roots, state scan, toggle, uninstall (unit tested, no
 src/ui.rs      Entity<SkillManager>, actions, Kit components, confirm flow
 ```
 
-- Startup is Kit's: `application().with_assets(assets::Assets).run(|cx| { init(cx); ... open_window(...) })`. `open_window` wraps the view in a Base `Root`, which owns overlays and theme providers.
+- Startup is Kit's: `application().with_assets(assets::Assets).run(|cx| { init(cx); ... open_window(...) })`. `open_window` wraps the view in a Base `Root`, which owns overlays and theme providers. It returns a `Task` (the window opens on a later turn; dropping the task cancels it), so `main.rs` keeps it alive and exits non-zero if the window fails to open.
 - `model.rs` has no GPUI imports; it is the same contract as the TypeScript CLI (`src/integrations.ts`, `src/filesystem-state.ts`, `src/lifecycle.ts`, `src/uninstall.ts`).
 - `ui.rs` owns all view state in one `Entity<SkillManager>`: roots, per-tab skills, active tab, selection, pending uninstall, status text. Actions mutate it through `cx.listener`, call `model`, reload, then `cx.notify()`.
 - The filesystem is the source of truth. There is no database and nothing is cached across launches.

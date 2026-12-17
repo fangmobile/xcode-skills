@@ -560,12 +560,12 @@ mod tests {
         cx: &mut TestAppContext,
         overrides: RootOverrides,
     ) -> (WindowHandle<Root>, Entity<SkillManager>) {
-        cx.update(|cx| {
+        let opening = cx.update(|cx| {
             let bounds = Bounds {
                 origin: Point::default(),
                 size: size(px(880.), px(600.)),
             };
-            let (window, view) = gpui_kit::open_window(
+            gpui_kit::open_window(
                 WindowOptions {
                     window_bounds: Some(WindowBounds::Windowed(bounds)),
                     ..Default::default()
@@ -573,9 +573,13 @@ mod tests {
                 cx,
                 |window, cx| cx.new(|cx| SkillManager::new(overrides, window, cx)),
             )
+        });
+        // `open_window` resolves on a later turn of the executor.
+        let (window, view) = cx
+            .foreground_executor()
+            .block_test(opening)
             .expect("open test window");
-            (window.downcast::<Root>().expect("Base Root"), view)
-        })
+        (window.downcast::<Root>().expect("Base Root"), view)
     }
 
     #[gpui_kit::test]

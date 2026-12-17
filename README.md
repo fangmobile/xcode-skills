@@ -76,7 +76,7 @@ The TUI shows inactive integrations, conflicts, and suspicious folders. It can u
 
 ## GUI (macOS, Rust + GPUI Kit)
 
-`gui/` is a native macOS app with the same management view: Codex/Claude tabs, skill states, enable/disable, and uninstall with confirmation. It uses [Longbridge GPUI Kit](https://gpui-kit.com) (GPUI 0.9.1 line), not a web runtime.
+`gui/` is a native macOS app with the same management view: Codex/Claude tabs, skill states, enable/disable, and uninstall with confirmation. It uses [Longbridge GPUI Kit](https://gpui-kit.com) 1.0, not a web runtime.
 
 ```sh
 cd gui

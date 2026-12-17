@@ -20,15 +20,15 @@ This repo uses a single-context domain docs layout. See `docs/agents/domain.md`.
 
 | | |
 |---|---|
-| Framework | Longbridge GPUI Kit, `gpui-kit = "=0.9.1"` (one application dependency) |
-| Underlying GPUI | `gpui-pre = 0.3.12`, a published snapshot of Zed GPUI at commit `d2a4fb6`, brought in by Kit |
-| Docs | https://gpui-kit.com/docs/ (written for 0.9.1) |
+| Framework | Longbridge GPUI Kit, `gpui-kit = "=1.0.0"` (one application dependency) |
+| Underlying GPUI | official Zed `gpui = 0.3.0` (plus `gpui_platform*`), pinned exactly and brought in by Kit |
+| Docs | https://gpui-kit.com/docs/ (written for 1.0.0) |
 | Source | https://github.com/longbridge/gpui-kit |
 
-- Import GPUI APIs through `gpui_kit` (`use gpui_kit::*;`). Never add direct `gpui-pre*` dependencies, alias them, or override Kit's pinned GPUI crates.
+- Import GPUI APIs through `gpui_kit` (`use gpui_kit::*;`). Never add direct `gpui*` dependencies, alias them, or override Kit's pinned GPUI crates.
 - Never mix GPUI distributions or forks.
 - Commit `Cargo.lock`; build and test with `cargo build --locked` / `cargo test --locked`.
-- Do not upgrade GPUI Kit or its underlying GPUI snapshot on your own. Review the release, then re-run the full build and test suite.
+- Do not upgrade GPUI Kit or its underlying GPUI release on your own. Review the release, then re-run the full build and test suite.
 - Target macOS 15 or later with the upstream GPUI Metal backend.
 
 ## Non-negotiables
@@ -42,11 +42,11 @@ This repo uses a single-context domain docs layout. See `docs/agents/domain.md`.
 
 ## GPUI Kit rules
 
-GPUI is pre-1.0 and breaks between releases.
+GPUI is pre-1.0 and breaks between releases. Kit 1.x keeps its own API stable but moves GPUI only in minor releases, so read the release notes before bumping.
 
-1. Before implementing anything, read https://gpui-kit.com/docs/ and inspect the pinned crate sources: `~/.cargo/registry/src/*/gpui-kit-0.9.1`, `gpui-component-0.9.1`, `gpui-base-0.9.1`, plus their `tests/` and `gpui-pre-0.3.12/examples/`.
-2. Verify every API against version 0.9.1. Never invent GPUI APIs or copy examples written for another GPUI version.
-3. Use Kit's startup pattern: `gpui_kit::application().with_assets(assets::Assets).run(...)`, `gpui_kit::init(cx)`, then `gpui_kit::open_window(...)`. `open_window` wraps the view in a Base `Root`; return application content, not another `Root`.
+1. Before implementing anything, read https://gpui-kit.com/docs/ and inspect the pinned crate sources: `~/.cargo/registry/src/*/gpui-kit-1.0.0`, `gpui-component-1.0.0`, `gpui-base-1.0.0`, plus their `tests/` and `gpui-0.3.0/examples/`.
+2. Verify every API against version 1.0.0. Never invent GPUI APIs or copy examples written for another GPUI version.
+3. Use Kit's startup pattern: `gpui_kit::application().with_assets(assets::Assets).run(...)`, `gpui_kit::init(cx)`, then `gpui_kit::open_window(...)`. `open_window` wraps the view in a Base `Root`; return application content, not another `Root`. It returns a `Task`: the window opens on a later turn and dropping the task cancels it, so keep it alive (`main.rs` awaits it and exits non-zero on failure).
 4. Use Kit components where appropriate (`component::button`, `tab`, `tag`, `status_bar`, ...) and GPUI Base infrastructure (focus handles, actions, key contexts). Build a custom element only when no component covers the case.
 5. Theme through `cx.theme()` tokens (`ActiveTheme`). No hard-coded palettes and no second theme module.
 6. Keep GPUI code out of domain logic: `ui.rs` may call `model.rs`; `model.rs` must never import `gpui`/`gpui_kit`.
@@ -55,8 +55,8 @@ GPUI is pre-1.0 and breaks between releases.
 
 | Layer | Choice |
 |---|---|
-| Language | Rust stable, edition 2024 |
-| UI | GPUI Kit `=0.9.1` (`gpui-pre` `0.3.12`) |
+| Language | Rust stable 1.100 or newer (`rust-version`), edition 2024 |
+| UI | GPUI Kit `=1.0.0` (`gpui` `0.3.0`) |
 | Rendering | upstream GPUI Metal backend on macOS (not GPUI Fast) |
 | Components | `gpui_kit::component` (GPUI Component) + `gpui_kit::base` |
 | Async | GPUI executor (`cx.spawn`); Tokio only when a dependency forces it |
